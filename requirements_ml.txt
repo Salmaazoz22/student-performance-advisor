@@ -1,0 +1,14 @@
+# Libraries needed for the ML tool (Member 1).
+# Member 6: merge these lines into the team requirements.txt.
+#
+# IMPORTANT: scikit-learn is pinned because model.joblib only loads reliably with the SAME
+# version that created it. Use the model.joblib created by the Colab run
+# (check "sklearn_version" in artifacts/metrics.json = 1.6.1).
+
+pandas
+numpy
+scikit-learn==1.6.1
+joblib
+matplotlib      # only needed to run the training notebook
+pytest          # only needed to run tests/
+# jupyter       # only needed to run the notebook locally (Colab already has it)
