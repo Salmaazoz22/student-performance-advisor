@@ -1,0 +1,93 @@
+{
+  "dataset": {
+    "name": "Student Performance Factors",
+    "link": "https://www.kaggle.com/datasets/lainguyn123/student-performance-factors",
+    "rows_used": 6607,
+    "columns_in_original_file": 20
+  },
+  "target": "Exam_Score",
+  "scale": "0-100",
+  "feature_list": [
+    "study_hours_per_week",
+    "attendance_percent",
+    "previous_score",
+    "tutoring_sessions",
+    "sleep_hours",
+    "motivation_level"
+  ],
+  "numeric_features": [
+    "study_hours_per_week",
+    "attendance_percent",
+    "previous_score",
+    "tutoring_sessions",
+    "sleep_hours"
+  ],
+  "categorical_features": [
+    "motivation_level"
+  ],
+  "allowed_ranges": {
+    "study_hours_per_week": [
+      0,
+      60
+    ],
+    "attendance_percent": [
+      0,
+      100
+    ],
+    "previous_score": [
+      0,
+      100
+    ],
+    "tutoring_sessions": [
+      0,
+      10
+    ],
+    "sleep_hours": [
+      0,
+      12
+    ]
+  },
+  "allowed_motivation_levels": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_rows": 5285,
+    "test_rows": 1322
+  },
+  "final_model": "Linear Regression",
+  "metrics": {
+    "Linear Regression": {
+      "train": {
+        "MAE": 1.3025,
+        "RMSE": 2.4945,
+        "R2": 0.5951
+      },
+      "test": {
+        "MAE": 1.242,
+        "RMSE": 2.2205,
+        "R2": 0.6512
+      }
+    },
+    "Random Forest": {
+      "train": {
+        "MAE": 0.5657,
+        "RMSE": 1.0057,
+        "R2": 0.9342
+      },
+      "test": {
+        "MAE": 1.4285,
+        "RMSE": 2.4505,
+        "R2": 0.5752
+      }
+    }
+  },
+  "sklearn_version": "1.6.1",
+  "pandas_version": "2.2.3",
+  "numpy_version": "2.4.6",
+  "python_version": "3.13.18",
+  "training_date": "2026-11-30 11:18:05"
+}
