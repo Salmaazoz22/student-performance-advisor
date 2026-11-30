@@ -1,0 +1,11 @@
+code,name,subject,level,credits
+MATH101,Calculus I,Mathematics,introductory,4
+MATH201,Linear Algebra,Mathematics,intermediate,3
+CS101,Programming Fundamentals,Computer Science,introductory,3
+CS201,Data Structures and Algorithms,Computer Science,intermediate,3
+CS301,Database Systems,Computer Science,advanced,3
+STAT201,Probability and Statistics,Statistics,intermediate,3
+STAT301,Statistical Inference,Statistics,advanced,3
+DS101,Introduction to Data Science,Data Science,introductory,3
+AI301,Machine Learning,Artificial Intelligence,advanced,3
+AI401,Deep Learning,Artificial Intelligence,advanced,3

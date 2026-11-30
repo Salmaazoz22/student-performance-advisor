@@ -1,0 +1,4 @@
+# Graph tool (Member 3). Merge these lines with the team's existing requirements.txt.
+neo4j>=5.20
+python-dotenv>=1.0
+pytest>=8.0
