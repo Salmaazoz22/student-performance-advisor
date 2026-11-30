@@ -1,0 +1,32 @@
+subject,course,topic,level
+Mathematics,,Algebra,beginner
+Mathematics,,Functions,beginner
+Mathematics,,Trigonometry,beginner
+Mathematics,Calculus I,Limits,beginner
+Mathematics,Calculus I,Derivatives,intermediate
+Mathematics,Calculus I,Integrals,intermediate
+Mathematics,Linear Algebra,Vectors and Matrices,intermediate
+Mathematics,Linear Algebra,Eigenvalues and Eigenvectors,advanced
+Computer Science,Programming Fundamentals,Python Basics,beginner
+Computer Science,Programming Fundamentals,Control Flow,beginner
+Computer Science,Programming Fundamentals,Lists and Dictionaries,beginner
+Computer Science,Data Structures and Algorithms,Algorithm Complexity,intermediate
+Computer Science,Data Structures and Algorithms,Sorting Algorithms,intermediate
+Computer Science,Data Structures and Algorithms,Trees and Graphs,intermediate
+Computer Science,Database Systems,Relational Model,intermediate
+Computer Science,Database Systems,SQL Queries,intermediate
+Computer Science,Database Systems,Graph Databases,advanced
+Statistics,Probability and Statistics,Probability Basics,intermediate
+Statistics,Probability and Statistics,Probability Distributions,intermediate
+Statistics,Probability and Statistics,Descriptive Statistics,beginner
+Statistics,Statistical Inference,Hypothesis Testing,advanced
+Statistics,Statistical Inference,Confidence Intervals,advanced
+Statistics,Statistical Inference,Linear Regression,intermediate
+Data Science,Introduction to Data Science,Data Cleaning,beginner
+Data Science,Introduction to Data Science,Exploratory Data Analysis,beginner
+Artificial Intelligence,Machine Learning,Gradient Descent,intermediate
+Artificial Intelligence,Machine Learning,Classification,intermediate
+Artificial Intelligence,Machine Learning,Model Evaluation,intermediate
+Artificial Intelligence,Machine Learning,Linear Regression,intermediate
+Artificial Intelligence,Deep Learning,Neural Networks,advanced
+Artificial Intelligence,Deep Learning,Backpropagation,advanced

@@ -1,0 +1,11 @@
+course,prerequisite
+Linear Algebra,Calculus I
+Data Structures and Algorithms,Programming Fundamentals
+Database Systems,Data Structures and Algorithms
+Probability and Statistics,Calculus I
+Statistical Inference,Probability and Statistics
+Introduction to Data Science,Programming Fundamentals
+Introduction to Data Science,Probability and Statistics
+Machine Learning,Linear Algebra
+Machine Learning,Introduction to Data Science
+Deep Learning,Machine Learning

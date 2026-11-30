@@ -1,0 +1,21 @@
+title,type,url,topics
+Khan Academy - Algebra Basics,course,https://www.khanacademy.org/math/algebra-basics,Algebra
+Paul's Online Math Notes - Algebra,tutorial,https://tutorial.math.lamar.edu/Classes/Alg/Alg.aspx,Algebra;Functions
+Khan Academy - Trigonometry,course,https://www.khanacademy.org/math/trigonometry,Trigonometry
+Paul's Online Math Notes - Calculus I,tutorial,https://tutorial.math.lamar.edu/Classes/CalcI/CalcI.aspx,Limits;Derivatives;Integrals
+3Blue1Brown - Essence of Calculus,video,https://www.3blue1brown.com/topics/calculus,Limits;Derivatives;Integrals
+3Blue1Brown - Essence of Linear Algebra,video,https://www.3blue1brown.com/topics/linear-algebra,Vectors and Matrices;Eigenvalues and Eigenvectors
+MIT OpenCourseWare - 18.06 Linear Algebra,course,https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/,Vectors and Matrices;Eigenvalues and Eigenvectors
+The Python Tutorial (official docs),documentation,https://docs.python.org/3/tutorial/,Python Basics;Control Flow;Lists and Dictionaries
+Think Python,book,https://allendowney.github.io/ThinkPython/,Python Basics;Control Flow
+VisuAlgo,interactive,https://visualgo.net/,Sorting Algorithms;Trees and Graphs
+Big-O Cheat Sheet,article,https://www.bigocheatsheet.com/,Algorithm Complexity;Sorting Algorithms
+SQLBolt,tutorial,https://sqlbolt.com/,SQL Queries;Relational Model
+Neo4j Cypher Manual,documentation,https://neo4j.com/docs/cypher-manual/current/,Graph Databases
+Seeing Theory,interactive,https://seeing-theory.brown.edu/,Probability Basics;Probability Distributions
+OpenIntro Statistics,book,https://www.openintro.org/book/os/,Descriptive Statistics;Hypothesis Testing;Confidence Intervals;Linear Regression
+StatQuest,video,https://statquest.org/,Hypothesis Testing;Linear Regression
+pandas User Guide,documentation,https://pandas.pydata.org/docs/user_guide/index.html,Data Cleaning;Exploratory Data Analysis
+scikit-learn User Guide,documentation,https://scikit-learn.org/stable/user_guide.html,Classification;Model Evaluation;Linear Regression
+Stanford CS229 Machine Learning,course,https://cs229.stanford.edu/,Gradient Descent;Classification;Linear Regression
+Deep Learning (Goodfellow et al.),book,https://www.deeplearningbook.org/,Neural Networks;Backpropagation

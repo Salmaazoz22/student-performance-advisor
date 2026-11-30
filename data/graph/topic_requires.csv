@@ -1,0 +1,40 @@
+topic,requires
+Functions,Algebra
+Trigonometry,Algebra
+Limits,Functions
+Derivatives,Limits
+Derivatives,Trigonometry
+Integrals,Derivatives
+Vectors and Matrices,Algebra
+Eigenvalues and Eigenvectors,Vectors and Matrices
+Control Flow,Python Basics
+Lists and Dictionaries,Python Basics
+Algorithm Complexity,Control Flow
+Sorting Algorithms,Algorithm Complexity
+Sorting Algorithms,Lists and Dictionaries
+Trees and Graphs,Lists and Dictionaries
+Trees and Graphs,Algorithm Complexity
+Relational Model,Lists and Dictionaries
+SQL Queries,Relational Model
+Graph Databases,Trees and Graphs
+Graph Databases,Relational Model
+Probability Basics,Algebra
+Probability Distributions,Probability Basics
+Probability Distributions,Integrals
+Descriptive Statistics,Algebra
+Hypothesis Testing,Probability Distributions
+Hypothesis Testing,Descriptive Statistics
+Confidence Intervals,Probability Distributions
+Linear Regression,Descriptive Statistics
+Data Cleaning,Lists and Dictionaries
+Exploratory Data Analysis,Data Cleaning
+Exploratory Data Analysis,Descriptive Statistics
+Gradient Descent,Derivatives
+Gradient Descent,Vectors and Matrices
+Classification,Linear Regression
+Classification,Probability Basics
+Model Evaluation,Classification
+Neural Networks,Gradient Descent
+Neural Networks,Classification
+Backpropagation,Neural Networks
+Backpropagation,Derivatives
