@@ -23,6 +23,7 @@ from neo4j.exceptions import AuthError, ConfigurationError, DriverError, Neo4jEr
 
 TOOL_NAME = "query_learning_graph"
 MAX_NAME_LENGTH = 200
+MAX_RETRY_SECONDS = 10  # how long the driver keeps retrying a read after a temporary error
 MAX_DEPTH = 10  # longest prerequisite chain we follow; [:REQUIRES*1..10] also guards against cycles
 
 # Read the NEO4J_* settings from a .env file in the repository root (real environment variables
@@ -122,7 +123,13 @@ def _get_driver():
                 raise _ConfigError("NEO4J_URI, NEO4J_USER and NEO4J_PASSWORD must all be set")
             # Short timeouts so a dead database cannot freeze the agent loop.
             _driver = GraphDatabase.driver(
-                uri, auth=(user, password), connection_timeout=5, connection_acquisition_timeout=10
+                uri,
+                auth=(user, password),
+                connection_timeout=10,
+                connection_acquisition_timeout=10,
+                # execute_read retries temporary errors for up to 30 s by default. That would
+                # freeze the agent when the database is really down, so we cap it.
+                max_transaction_retry_time=MAX_RETRY_SECONDS,
             )
         return _driver
 
@@ -251,7 +258,11 @@ def query_learning_graph(query_type: str, name: str) -> dict:
         # ---- 2. run the fixed query ----
         driver = _get_driver()
         with driver.session(default_access_mode=READ_ACCESS) as session:
-            exact_name, results = HANDLERS[query_type](session, name)
+            # execute_read runs the handler inside a managed read transaction: the driver
+            # retries it automatically on temporary errors (e.g. SessionExpired). Handlers
+            # only read, so running them again is safe. _NotFound is not a driver error,
+            # so it is raised straight away without any retry.
+            exact_name, results = session.execute_read(HANDLERS[query_type], name)
         return _success(query_type, exact_name, results)
 
     except _NotFound as e:
