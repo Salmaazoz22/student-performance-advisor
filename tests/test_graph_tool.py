@@ -18,7 +18,7 @@ import os
 from pathlib import Path
 
 import pytest
-from neo4j.exceptions import AuthError, ClientError, ServiceUnavailable
+from neo4j.exceptions import AuthError, ClientError, ServiceUnavailable, SessionExpired
 
 from tools import graph_tool as gt
 from tools.graph_tool import query_learning_graph
@@ -53,6 +53,11 @@ class FakeSession:
         self.log.append((query, params))
         assert query in ALL_QUERIES, "the tool ran a query that is not one of the fixed queries"
         return list(self.responses.get(query, []))  # unlisted query = no rows
+
+    def execute_read(self, fn, *args):
+        # The real driver passes a transaction object here; it also has .run(), so the fake
+        # session can play that role too.
+        return fn(self, *args)
 
 
 class FakeDriver:
@@ -281,6 +286,79 @@ def test_database_failures_are_returned_as_errors(monkeypatch, exc, expected):
     assert "secret123" not in result["message"]  # driver messages (could contain secrets) are not echoed
 
 
+# ---- managed transactions: retry on temporary errors -----------------------------------
+class RetryingSession(FakeSession):
+    """Like the real driver's execute_read: re-runs the function after a temporary error
+    (SessionExpired / ServiceUnavailable) and lets every other exception through at once."""
+
+    def __init__(self, responses, log, fail_first=0):
+        super().__init__(responses, log)
+        self.fail_first, self.attempts = fail_first, 0
+
+    def execute_read(self, fn, *args):
+        while True:
+            self.attempts += 1
+            try:
+                if self.attempts <= self.fail_first:
+                    raise SessionExpired("connection was closed by the server")
+                return fn(self, *args)
+            except (SessionExpired, ServiceUnavailable):
+                if self.attempts > 3:
+                    raise
+
+
+def use_retrying(monkeypatch, responses, fail_first=0):
+    session = RetryingSession(responses, [], fail_first)
+
+    class Driver(FakeDriver):
+        def session(self, **kwargs):
+            return session
+
+    monkeypatch.setattr(gt, "_get_driver", lambda: Driver({}))
+    return session
+
+
+def test_tool_reads_through_execute_read(monkeypatch):
+    seen = []
+
+    class Spy(FakeSession):
+        def execute_read(self, fn, *args):
+            seen.append(fn)
+            return super().execute_read(fn, *args)
+
+    class Driver(FakeDriver):
+        def session(self, **kwargs):
+            return Spy(self.responses, self.log)
+
+    monkeypatch.setattr(gt, "_get_driver", lambda: Driver({gt.FIND_COURSE: names("Calculus I")}))
+    query_learning_graph("topics_of_course", "Calculus I")
+    assert seen == [gt.HANDLERS["topics_of_course"]]  # the handler runs inside a managed transaction
+
+
+def test_temporary_session_expired_is_retried_and_succeeds(monkeypatch):
+    session = use_retrying(monkeypatch, {
+        gt.FIND_COURSE: names("Calculus I"),
+        gt.TOPICS_OF_COURSE: names("Derivatives", "Integrals", "Limits"),
+    }, fail_first=2)
+    result = query_learning_graph("topics_of_course", "Calculus I")
+    assert result["status"] == "success"
+    assert result["results"] == ["Derivatives", "Integrals", "Limits"]
+    assert session.attempts == 3  # failed twice, worked on the third try
+
+
+def test_persistent_session_expired_becomes_a_clean_error(monkeypatch):
+    use_retrying(monkeypatch, {}, fail_first=99)
+    result = query_learning_graph("topics_of_course", "Calculus I")
+    assert result["status"] == "error"  # no exception escapes the tool
+    assert result["error_type"] == "database_error"  # SessionExpired is not a connection/config problem
+
+
+def test_not_found_is_not_retried(monkeypatch):
+    session = use_retrying(monkeypatch, {})  # lookups return no rows -> not found
+    assert_error(query_learning_graph("topics_of_course", "Calculus 9"), "not_found")
+    assert session.attempts == 1
+
+
 def test_failure_in_the_middle_of_a_query_is_caught(monkeypatch):
     class FailingSession(FakeSession):
         def run(self, query, **params):
@@ -307,6 +385,7 @@ def test_unreachable_database_with_real_driver(monkeypatch):
     monkeypatch.setenv("NEO4J_URI", "bolt://127.0.0.1:1")
     monkeypatch.setenv("NEO4J_USER", "neo4j")
     monkeypatch.setenv("NEO4J_PASSWORD", "not-a-real-password")
+    monkeypatch.setattr(gt, "MAX_RETRY_SECONDS", 1)  # keep the test fast (default retry cap is 10 s)
     try:
         assert_error(query_learning_graph("prerequisites", "Calculus I"), "connection_error")
     finally:
