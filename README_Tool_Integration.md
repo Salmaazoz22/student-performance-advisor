@@ -121,7 +121,8 @@ Notes:
 ### Provider comparison
 
 We ran the same six questions on both providers (`LLM_PROVIDER=gemini` with `gemini-3.5-flash-lite`, and
-`LLM_PROVIDER=ollama` with `llama3.1:8b`). The logs are in `logs/`.
+`LLM_PROVIDER=ollama` with `llama3.1:8b`). The logs are saved in `logs/model_comparison/`, one file per question and provider
+(`gemini_q1_full_prediction.jsonl` … `ollama_q6_invalid_attendance.jsonl`).
 
 | # | Test question | Gemini (`gemini-3.5-flash-lite`) | Ollama (`llama3.1:8b`) |
 |---|---|---|---|
@@ -263,6 +264,8 @@ File line (formatted here for reading; in the file it is one line):
 The log shows which action the LLM chose, what it sent to the tool and what the tool returned. This is the proof
 that the agent decides its own actions.
 
+- Log files from normal runs are git-ignored (`logs/*.jsonl`). Only the comparison logs in
+  `logs/model_comparison/` are committed.
 ---
 
 ## 8. Using these pieces in the agent (hand-off to Member 4)

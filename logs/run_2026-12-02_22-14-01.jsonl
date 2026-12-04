@@ -1,1 +1,0 @@
-{"iteration": 1, "action": "predict_performance", "reasoning": "test", "tool_input": {"sleep_hours": 7}, "tool_output": {"status": "success", "predicted_score": 67.8}}
