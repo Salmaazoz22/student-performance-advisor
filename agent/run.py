@@ -2,8 +2,10 @@
 from langchain_core.messages import HumanMessage
 
 from agent.graph import build_graph
-# Task 7 in the brief: replace these fakes with Rowayda's real LLM, tools, prompt and logger.
-from agent.stubs import FAKE_SYSTEM_PROMPT, FAKE_TOOLS, make_fake_llm
+from agent.llm import get_llm
+from agent.logger import log_iteration, start_new_run
+from agent.prompts import SYSTEM_PROMPT
+from agent.tools import TOOLS
 
 _graph = None
 
@@ -11,11 +13,12 @@ _graph = None
 def _get_graph():
     global _graph
     if _graph is None:  # build once, reuse for every question
-        _graph = build_graph(make_fake_llm(), FAKE_TOOLS, FAKE_SYSTEM_PROMPT)
+        _graph = build_graph(get_llm(), TOOLS, SYSTEM_PROMPT, log_iteration)
     return _graph
 
 
 def run_agent(question: str, history: list | None = None) -> dict:
+    start_new_run()  # one log file per question in logs/
     messages = list(history or []) + [HumanMessage(question)]
     final = _get_graph().invoke({"messages": messages, "tool_results": [], "iteration": 0})
     return {
