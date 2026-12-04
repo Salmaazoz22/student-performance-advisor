@@ -5,7 +5,7 @@ get_llm() returns the chat model used by the agent. Two providers are supported,
 LLM_PROVIDER in the .env file, so the team can compare them and switch in seconds:
 
   gemini  (default)  Google Gemini through langchain-google-genai. Needs a FREE API key
-                     from Google AI Studio. Default model: gemini-2.5-flash
+                     from Google AI Studio. Default model: gemini-3.5-flash-lite
   ollama             A model running on your own computer through langchain-ollama.
                      No key, no internet needed. Default model: llama3.1:8b
 
@@ -14,7 +14,6 @@ Both support TOOL CALLING, which the agent needs.
 Settings in .env (never committed):
     LLM_PROVIDER=gemini                 "gemini" or "ollama"
     GOOGLE_API_KEY=<your key>           only for gemini
-    LLM_MODEL=                          optional: overrides the default model of the provider
     GEMINI_MODEL=                       optional: overrides the default Gemini model
     OLLAMA_MODEL=                       optional: overrides the default Ollama model
     OLLAMA_BASE_URL=http://localhost:11434   optional, only for ollama
@@ -32,7 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 DEFAULT_PROVIDER = "gemini"
 DEFAULT_MODELS = {
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "ollama": "llama3.1:8b",
 }
 # Ollama's default context window is small. The system prompt + three tool schemas + tool
@@ -78,7 +77,6 @@ def get_llm():
         raise RuntimeError(
             f"Unknown LLM_PROVIDER {provider!r}. Use one of: {', '.join(DEFAULT_MODELS)}."
         )
-    # model_name = os.getenv("LLM_MODEL", "").strip() or DEFAULT_MODELS[provider]
     model_name = os.getenv(f"{provider.upper()}_MODEL", "").strip() or DEFAULT_MODELS[provider]
 
     if provider == "ollama":

@@ -54,14 +54,14 @@ Tested with Python 3.10 on Windows.
 ```bat
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements_ml.txt -r requirements_vector.txt -r requirements_graph.txt
-pip install langchain-core langgraph python-dotenv
-pip install langchain-google-genai      :: for LLM_PROVIDER=gemini
-pip install langchain-ollama            :: for LLM_PROVIDER=ollama
+python -m pip install -r requirements_ml.txt -r requirements_vector.txt -r requirements_graph.txt -r requirements_agent.txt
 copy .env.example .env
 ```
 
 (macOS/Linux: `source .venv/bin/activate` and `cp .env.example .env`.)
+
+`requirements_agent.txt` includes the LangChain packages for both providers. To use Ollama you also need the
+Ollama application itself (ollama.com) and a pulled model: `ollama pull llama3.1:8b` (about 5 GB).
 
 Then edit `.env`. It is in `.gitignore` – **never commit it**. `.env.example` contains placeholders only.
 
@@ -79,7 +79,7 @@ GOOGLE_API_KEY=<your Google AI Studio key>   # only for gemini
 # OLLAMA_BASE_URL=http://localhost:11434     # optional, ollama only
 ```
 
-**Quick checks**
+**Quick checks** (from the repo root, virtual environment active)
 
 ```bat
 python tools/graph_tool.py prerequisites "Calculus I"
@@ -101,7 +101,7 @@ the tools; the agent calls `get_llm().bind_tools(TOOLS)`, or you can call `get_l
 |---|---|---|
 | Package | `langchain-google-genai` | `langchain-ollama` |
 | Where it runs | Google's API | Your own computer |
-| Default model | `gemini-2.5-flash` | `llama3.1:8b` |
+| Default model | `gemini-3.5-flash-lite` | `llama3.1:8b` |
 | Override with | `GEMINI_MODEL` | `OLLAMA_MODEL` |
 | Needs | Free key from Google AI Studio, internet | Ollama installed, model pulled (`ollama pull llama3.1:8b`, about 5 GB) |
 | Cost / limits | Free tier with rate limits | No cost, no limits |
@@ -114,15 +114,16 @@ Notes:
 - For Ollama, choose a model with the "tools" tag in the Ollama library. The context window is set to 8192 tokens
   (`OLLAMA_NUM_CTX` in `agent/llm.py`) because the system prompt, tool schemas and tool results do not fit in
   Ollama's small default.
-- Our test runs used `gemini-3.5-flash-lite`. That model prints a warning that it **ignores `temperature`**, so
-  its answers can differ slightly between runs. The tool choices were stable in our runs. Model names change
-  over time; if a name is not found, set `GEMINI_MODEL` to a current one from Google AI Studio.
+- The default Gemini model, `gemini-3.5-flash-lite`, is the one used in all our test runs. It prints a warning
+  that it **ignores `temperature`**, so its answers can differ slightly between runs; the tool choices were
+  stable in our runs. The warning is harmless. Model names change over time; if a name is not found, set
+  `GEMINI_MODEL` to a current one from Google AI Studio.
 
 ### Provider comparison
 
 We ran the same six questions on both providers (`LLM_PROVIDER=gemini` with `gemini-3.5-flash-lite`, and
-`LLM_PROVIDER=ollama` with `llama3.1:8b`). The logs are saved in `logs/model_comparison/`, one file per question and provider
-(`gemini_q1_full_prediction.jsonl` … `ollama_q6_invalid_attendance.jsonl`).
+`LLM_PROVIDER=ollama` with `llama3.1:8b`). The logs are saved in `logs/model_comparison/`, one file per question
+and provider (`gemini_q1_full_prediction.jsonl` … `ollama_q6_invalid_attendance.jsonl`).
 
 | # | Test question | Gemini (`gemini-3.5-flash-lite`) | Ollama (`llama3.1:8b`) |
 |---|---|---|---|
@@ -147,6 +148,11 @@ offline use, but this small local model does not reliably use the tool-calling i
 several tools. Adding prompt rules (one call at a time, never write calls as text, never send null) did not fix
 it. A larger model or a different one with the "tools" tag might do better; we did not test others.
 
+**About the recorded runs.** The Ollama logs for questions 1, 3, 4 and 6 were recorded before the last small
+changes to the prompt and to the argument-error message; questions 2 and 5 were rerun after them. Those four
+questions use code paths that the changes did not touch. All Gemini runs were recorded with the final code. The comparison runs used a small test loop (up to 5 iterations) built from these same four pieces and logged
+with `log_iteration()`; that loop also logged the last, tool-free step as `final_answer`.
+
 ---
 
 ## 4. The tools (`agent/tools.py`)
@@ -160,7 +166,8 @@ The `@tool` decorator reads three things from each wrapper function and sends th
 3. the **argument schema** – built from the type hints (`float`, `int`, `str`).
 
 The model replies with a tool name and JSON arguments. The agent runs the tool and returns the result. Value ranges
-are checked **inside the real tools**, so there is one place and one set of error messages.
+are checked **inside the real tools**, so there is one place and one set of error messages. The schema also
+converts harmless type differences (for example Ollama sending `"3"` for `top_k`).
 
 ### The three tools
 
@@ -232,15 +239,16 @@ The model is also told not to ask about past failed courses, because the ML mode
 
 ## 7. Logging (`agent/logger.py`)
 
-`log_iteration(iteration, action, tool_input, tool_output, reasoning=None)` is called once per agent iteration. It
-prints **one line** to the console and appends **one JSON line** to `logs/run_<date-time>.jsonl`.
+- `action` is the tool the LLM chose. The logger also accepts `"final_answer"` / `"ask_user"` for a step without a
+  tool call (then `tool_input` and `tool_output` are `null`); `agent/graph.py` currently logs only the tool
+  iterations.
 
-- `action` is the tool the LLM chose, or `"final_answer"` / `"ask_user"` when no tool was used (then `tool_input`
-  and `tool_output` are `null`).
 - All iterations of one program run go into the same file. `start_new_run()` makes the next call start a new
   file (useful to get one file per test question).
 - Tool output given as JSON text is stored as real JSON, not as an escaped string.
 - The logger never raises: if the file cannot be written, it prints a warning and the agent continues.
+- Log files from normal runs are git-ignored (`logs/*.jsonl`). Only the comparison logs in
+  `logs/model_comparison/` are committed.
 
 Console line:
 
@@ -248,7 +256,7 @@ Console line:
 [iteration 1] action=predict_performance | input={"previous_score": 70, ...} | output=success, predicted_score=67.8
 ```
 
-File line (formatted here for reading; in the file it is one line):
+File lines (formatted here for reading; in the file each record is one line):
 
 ```json
 {"iteration": 1, "action": "predict_performance", "reasoning": null,
@@ -264,27 +272,33 @@ File line (formatted here for reading; in the file it is one line):
 The log shows which action the LLM chose, what it sent to the tool and what the tool returned. This is the proof
 that the agent decides its own actions.
 
-- Log files from normal runs are git-ignored (`logs/*.jsonl`). Only the comparison logs in
-  `logs/model_comparison/` are committed.
 ---
 
-## 8. Using these pieces in the agent (hand-off to Member 4)
+## 8. How the agent uses these pieces (Member 4)
+
+`agent/graph.py` builds the agent loop. `build_graph(llm, tools, system_prompt, log_iteration=None)` binds the
+tools to the model itself, so pass the **plain** model from `get_llm()` (not `get_llm_with_tools()`, which would
+bind the tools a second time):
 
 ```python
-from agent.llm import get_llm_with_tools     # or get_llm().bind_tools(TOOLS)
-from agent.tools import TOOLS                # three tools, names = function names
-from agent.prompts import SYSTEM_PROMPT      # first message of every run
-from agent.logger import log_iteration, start_new_run
+from agent.graph import build_graph
+from agent.llm import get_llm
+from agent.tools import TOOLS
+from agent.prompts import SYSTEM_PROMPT
+from agent.logger import log_iteration
+
+graph = build_graph(get_llm(), TOOLS, SYSTEM_PROMPT, log_iteration)
 ```
 
-Things to know:
+Things to know when working on the loop:
 
-- Tool results are JSON **strings**: pass them back as the content of a `ToolMessage` with the matching
-  `tool_call_id`.
-- The model's `content` can be a **list of parts** instead of a string (seen with Gemini). Join the text parts
-  before printing or returning the answer.
-- The 5-iteration limit is enforced by the agent loop, not by these files.
-- Call `start_new_run()` at the start of each question if each question should get its own log file.
+- Tool results are JSON **strings**. `graph.py` (`_run_tool`) already turns them into dictionaries and sends them
+  back to the model as a `ToolMessage` with the matching `tool_call_id`.
+- The model's `content` can be a **list of parts** instead of a string (seen with Gemini). `run.py` handles this
+  with its `_text()` helper.
+- The 5-iteration limit is enforced by the graph (`MAX_ITERATIONS` in `agent/graph.py`), not by these files.
+- `graph.py` does not call `start_new_run()`. Call it at the start of each question if each question should get
+  its own log file.
 - Some models (for example `llama3.1:8b`) sometimes write tool calls as plain text instead of making them. In that
   case `tool_calls` is empty and the text looks like JSON. This is a model limitation, see section 3.
 
@@ -297,16 +311,16 @@ pytest tests/ -v                                          # the whole project
 pytest tests/test_error_handling.py tests/test_logger.py  # only this part
 ```
 
-Full-project result on our machine: **109 passed, 1 skipped** (the skipped test rebuilds the shared database and only
-runs with `NEO4J_ALLOW_REBUILD_TEST=1` – leave it off).
+The live graph tests run only when the Neo4j settings are in `.env`, so the number of passed tests can differ
+between machines. The test that rebuilds the shared database is skipped unless `NEO4J_ALLOW_REBUILD_TEST=1` is
+set – leave it off.
 
 | Test file | What it checks |
 |---|---|
 | `tests/test_error_handling.py` | The three tools are exported with the agreed names; attendance 150, an unknown query type and an empty search each return `status: error` with the right `error_type`; a wrong argument type and a missing argument return an error result instead of raising; a fake tool that raises, a tool that returns a non-dictionary and a missing library are all caught as `tool_crashed` |
 | `tests/test_logger.py` | One console line and one JSON line per iteration; a second iteration appends to the same file; a file that cannot be written does not crash the agent |
 
-**End-to-end check with a real LLM.** Run these six questions with each provider and read the newest file in
-`logs/` after each one:
+**End-to-end check with a real LLM.** Once agent/run.py is connected to the real LLM, tools, prompt and logger (see section 8), ask these six questions with each provider and read the newest file in logs/ after each one:
 
 1. All six values given → one `predict_performance` call.
 2. Only study hours and attendance → no tool call, the agent asks for the missing values.
@@ -322,9 +336,11 @@ runs with `NEO4J_ALLOW_REBUILD_TEST=1` – leave it off).
 | Problem | Likely cause and fix |
 |---|---|
 | `ModuleNotFoundError: agent` | Run commands from the repo root with the virtual environment activated |
-| pip downloads time out | Slow connection; retry with `pip install --default-timeout=120 --retries 10 -r <file>` one requirements file at a time |
+| `pip show` says a package is "not found" although it works | `pip` belongs to a different Python than the project's; activate `.venv` (the prompt starts with `(.venv)`) and use `python -m pip ...` |
+| pip downloads time out | Slow connection; retry with `python -m pip install --default-timeout=120 --retries 10 -r <file>`, one requirements file at a time |
 | `GOOGLE_API_KEY is missing` | Add the key to `.env`, or set `LLM_PROVIDER=ollama` |
 | Gemini "model not found" | Set `GEMINI_MODEL` to a current model name from Google AI Studio |
+| Gemini warning "temperature will be ignored" | Expected for `gemini-3.5-flash-lite`; harmless |
 | Gemini rate-limit (429) errors | Free-tier limit; wait a minute or switch to Ollama |
 | Ollama "model not found" | Run `ollama list`; set `OLLAMA_MODEL` to the exact name you pulled; make sure `LLM_PROVIDER` is `ollama` |
 | Ollama very slow | Normal without a GPU; close heavy programs or use Gemini |

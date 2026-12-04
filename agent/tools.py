@@ -14,7 +14,7 @@ How the LLM learns about a tool:
 Two safety nets (the real tools already never raise - these are the second net):
   - safe_tool_call(): catches ANY exception raised while a tool runs and turns it into
     {"status": "error", "error_type": "tool_crashed", "message": ...}.
-  - _on_bad_arguments(): if the LLM sends arguments of the wrong type or leaves one out, the
+  - _make_bad_arguments_handler(): if the LLM sends arguments of the wrong type or leaves one out, the
     schema check fails BEFORE our function runs; this turns that failure into an error result.
 
 Every tool returns JSON TEXT (a string) so the LLM can read it, and every result has
@@ -60,20 +60,6 @@ def safe_tool_call(tool_name: str, func: Callable[..., Any], **kwargs) -> str:
     return json.dumps(result, ensure_ascii=False, default=str)
 
 
-# def _on_bad_arguments(exc: Exception) -> str:
-#     """Called by LangChain when the LLM's arguments fail the schema check (wrong type or a
-#     missing argument). Returns an error result as JSON text instead of raising."""
-#     try:
-#         details = "; ".join(
-#             f"{'.'.join(str(p) for p in err.get('loc', ()))}: {err.get('msg', '')}"
-#             for err in exc.errors()
-#         )
-#     except Exception:
-#         details = str(exc)
-#     message = f"The tool arguments are invalid - {details}"
-#     return json.dumps(
-#         _error("unknown", "invalid_input", message[:MAX_ERROR_TEXT]), ensure_ascii=False
-#     )
 
 def _make_bad_arguments_handler(tool_name: str):
     """Build the handler LangChain calls when the LLM's arguments fail the schema check
@@ -187,8 +173,6 @@ list of results (an empty list means the entity exists but has no results), or s
 TOOLS = [predict_performance, search_study_resources, query_learning_graph]
 
 # Wrong-type or missing arguments from the LLM become an error result instead of an exception.
-# for _tool in TOOLS:
-#     _tool.handle_validation_error = _on_bad_arguments
 
 for _tool in TOOLS:
     _tool.handle_validation_error = _make_bad_arguments_handler(_tool.name)
