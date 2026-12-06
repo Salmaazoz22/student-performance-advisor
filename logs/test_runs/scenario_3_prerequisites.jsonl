@@ -1,0 +1,1 @@
+{"iteration": 1, "action": "query_learning_graph", "reasoning": null, "tool_input": {"query_type": "prerequisites", "name": "Calculus I"}, "tool_output": {"status": "success", "tool": "query_learning_graph", "query_type": "prerequisites", "name": "Calculus I", "results": ["Algebra", "Functions", "Trigonometry"]}}
