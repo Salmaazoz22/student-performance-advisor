@@ -15,15 +15,17 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 
-  <!-- The import map: "three" and "three/addons/..." in our JS files point to these exact
-       (pinned) versions on jsDelivr. No npm and no build step are needed. -->
+  <!-- The import map: "three" and "three/addons/..." in our JS files point to local copies of
+       these exact (pinned) versions in /static/vendor/ (Three.js 0.187.0, marked 18.4.0,
+       DOMPurify 3.5.1; see vendor/README.txt), so the page works with no internet.
+       No npm and no build step are needed. -->
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
-      "marked": "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.esm.js",
-      "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.es.mjs"
+      "three": "/static/vendor/three/build/three.module.js",
+      "three/addons/": "/static/vendor/three/examples/jsm/",
+      "marked": "/static/vendor/marked/lib/marked.esm.js",
+      "dompurify": "/static/vendor/dompurify/dist/purify.es.mjs"
     }
   }
   </script>
