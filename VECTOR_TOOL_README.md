@@ -17,17 +17,18 @@ The vector tool gives the agent **semantic search over study guides**. When a st
 
 ### Documents
 
-Ten short study guides written by Ziad for this project: spaced repetition and active recall, exam preparation, time management, note-taking, math and problem solving, programming/CS, concept mapping, test anxiety, group study (Feynman technique) and weekly planning. `sources.md` lists them and is **excluded** from the index.
+Ten study guides (about 2,650-3,000 characters each), first written by Ziad as short guides and expanded by Salma Azoz with practical steps paraphrased from university learning centers and other reputable sources: spaced repetition and active recall, exam preparation, time management, note-taking, math and problem solving, programming/CS, concept mapping, test anxiety, group study (Feynman technique) and weekly planning. `sources.md` lists the origin and the sources of each guide and is **excluded** from the index.
 
 ### Chunking
 
 - Chunk size **650** characters, overlap **100** characters (`DEFAULT_CHUNK_SIZE`, `DEFAULT_CHUNK_OVERLAP` in `vector/chunker.py`).
 - Whitespace is normalised before splitting.
+- With the current guides this gives **54 chunks** (5 or 6 per guide).
 - Each chunk keeps its metadata: `source` (file name), `title` (first Markdown heading), `chunk_index` and `topic`.
 
 ### Topic tagging
 
-Each chunk gets a `topic` from Rawan's shared list `data/graph/topics.csv`, so the vector tool and the graph tool use the same names. A topic is assigned only when its **full name** appears in the chunk as a whole word or phrase (for example *Derivatives*, *SQL Queries*). If no topic name appears, the chunk is tagged **`General Study Skills`**. With the current guides, nine chunks are `General Study Skills` and one is `Limits` (the exam-preparation guide mentions "time limits").
+Each chunk gets a `topic` from Rawan's shared list `data/graph/topics.csv`, so the vector tool and the graph tool use the same names. A topic is assigned only when its **full name** appears in the chunk as a whole word or phrase (for example *Derivatives*, *SQL Queries*). If no topic name appears, the chunk is tagged **`General Study Skills`**. With the current guides, all 54 chunks are `General Study Skills`: the guides are about study methods and do not name any course topic from `topics.csv`.
 
 ### Embeddings and storage
 
@@ -71,11 +72,11 @@ Example output (passages shortened):
 {'status': 'success', 'tool': 'search_study_resources',
  'results': [
    {'text': '# Exam Preparation Strategies Start preparing early by listing all exam topics ...',
-    'source': '02_exam_preparation_strategies.md', 'score': 0.6467},
-   {'text': '# Managing Test Anxiety and Staying Focused Having a simple plan during an exam ...',
-    'source': '08_test_anxiety_and_focus.md', 'score': 0.5301},
-   {'text': '# Math and Problem-Solving Study Tips In math, reading a solution is different ...',
-    'source': '05_math_and_problem_solving_tips.md', 'score': 0.5174}]}
+    'source': '02_exam_preparation_strategies.md', 'score': 0.7011},
+   {'text': '...t each session on your calendar with what you will do, where, and for how long. ...',
+    'source': '02_exam_preparation_strategies.md', 'score': 0.6035},
+   {'text': '...naged. ## Before the Exam - Prepare well and early. Start a few weeks ahead, ...',
+    'source': '08_test_anxiety_and_focus.md', 'score': 0.5844}]}
 ```
 
 ### Contract
