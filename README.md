@@ -73,6 +73,18 @@ chat history, so follow-up questions work.
 Every question writes one log file `logs/run_<date-time>.jsonl`. These files are
 ignored by Git, except the saved test runs in `logs/test_runs/`.
 
+## Web UI
+
+A web interface with a chat and a live 3D view of the agent "thinking" (which tool
+it calls in each iteration and which courses/topics it looks at):
+
+```bash
+python app/web/server.py      # then open http://127.0.0.1:8000
+```
+
+"Replay saved run" replays the saved scenarios without any API key. Full guide:
+[README_UI.md](README_UI.md).
+
 ## Tests
 
 - **Unit tests** (`pytest`): each tool and the agent loop, one piece at a time.
@@ -130,6 +142,7 @@ The agent chose the three tools and their order itself. See
 |------|------------|
 | `agent/` | LangGraph agent, LLM setup, prompt, logger |
 | `app/cli.py` | Command-line chat |
+| `app/web/` | Web UI: FastAPI server + 3D view (see `README_UI.md`) |
 | `tools/` | The three tools |
 | `tests/` | Unit tests and `scenarios.md` |
 | `logs/test_runs/` | One saved log per scenario |

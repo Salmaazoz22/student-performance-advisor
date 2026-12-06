@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!--
+  index.html - the only page of the "Agent Mind" UI.
+  It defines the layout (top bar, chat panel, 3D scene, HUD, info card), the import map
+  that tells the browser where to download Three.js / marked / DOMPurify, and loads main.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Performance Advisor · Agent Mind</title>
+  <link rel="icon" href="data:,">  <!-- no favicon file: avoids a 404 in the console -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+
+  <!-- The import map: "three" and "three/addons/..." in our JS files point to these exact
+       (pinned) versions on jsDelivr. No npm and no build step are needed. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "marked": "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.esm.js",
+      "dompurify": "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.es.mjs"
+    }
+  }
+  </script>
+  <script type="module" src="/static/main.js"></script>
+</head>
+<body>
+  <!-- The 3D canvas (and the CSS2D label layer) are added inside this div by scene.js -->
+  <div id="scene"></div>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-title">Student Performance Advisor</span>
+      <span class="brand-sub">Agent Mind</span>
+    </div>
+    <div class="topbar-actions">
+      <select id="run-select" aria-label="Replay saved run">
+        <option value="">Replay saved run…</option>
+      </select>
+      <button id="new-chat" type="button">New chat</button>
+    </div>
+  </header>
+
+  <aside id="chat" aria-label="Chat with the advisor">
+    <div id="messages" aria-live="polite"></div>
+    <div id="examples"></div>
+    <form id="chat-form">
+      <textarea id="chat-input" rows="2" placeholder="Ask the advisor… (Enter to send, Shift+Enter for a new line)"></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+  </aside>
+
+  <!-- HUD: plain HTML on top of the 3D scene -->
+  <section id="hud">
+    <div id="tracker">
+      <span class="hud-label">Iterations</span>
+      <div id="slots">
+        <span class="slot">1</span><span class="slot">2</span><span class="slot">3</span><span class="slot">4</span><span class="slot">5</span>
+      </div>
+      <span id="limit-badge" hidden>limit reached → final answer</span>
+    </div>
+    <div id="status">Ready. Ask a question or replay a saved run.</div>
+    <label id="speed-label">Speed
+      <select id="speed">
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option>
+        <option value="2">2x</option>
+      </select>
+    </label>
+  </section>
+
+  <!-- The current tool call during a replay, then the "Results" summary (filled by replay.js) -->
+  <section id="step-panel" aria-live="polite" hidden></section>
+
+  <section id="legend">
+    <div class="legend-title">Knowledge graph</div>
+    <div><i class="dot subject"></i>Subject</div>
+    <div><i class="dot course"></i>Course</div>
+    <div><i class="dot topic"></i>Topic</div>
+    <div><i class="dot resource"></i>Resource</div>
+    <div><i class="dot core"></i>LLM agent <em>(the core)</em></div>
+    <div class="legend-title">Tools</div>
+    <div><i class="dot tool-ml"></i>predict_performance <em>ML</em></div>
+    <div><i class="dot tool-vector"></i>search_study_resources <em>Vector DB</em></div>
+    <div><i class="dot tool-graph"></i>query_learning_graph <em>Graph DB</em></div>
+  </section>
+
+  <div id="info-card" hidden></div>
+  <p id="no-webgl-note" hidden>Your browser cannot show 3D graphics (WebGL is unavailable), so only the chat is shown.</p>
+</body>
+</html>

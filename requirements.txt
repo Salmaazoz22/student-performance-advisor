@@ -24,3 +24,8 @@ neo4j>=5.20
 
 # ---- Testing ----
 pytest==8.4.2
+
+# ---- Web UI ----
+fastapi==0.165.2
+uvicorn==0.55.0
+httpx==0.29.0

@@ -1,0 +1,269 @@
+/*
+  style.css - the look of the Agent Mind UI: a dark "observatory" theme.
+  The node/tool colours here are the same as the COLORS constant in scene.js.
+*/
+:root {
+  --bg: #04060f;
+  --panel: rgba(12, 18, 38, 0.72);
+  --panel-border: rgba(140, 170, 255, 0.18);
+  --text: #dfe6ff;
+  --muted: #8a96bd;
+  --accent: #7c9cff;
+  --error: #ff4d5e;
+  --subject: #ffb347;
+  --course: #4fd1ff;
+  --topic: #a98bff;
+  --resource: #86efac;
+  --tool-ml: #ff5c8a;
+  --tool-vector: #ffe066;
+  --tool-graph: #e8f0ff;
+  --font-ui: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --topbar-height: 56px;
+  --chat-width: 420px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(ellipse at 60% 40%, #0b1330 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+
+button, select, textarea { font: inherit; color: inherit; }
+
+button {
+  background: rgba(124, 156, 255, 0.14);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: rgba(124, 156, 255, 0.28); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---- 3D scene: fills the whole window, behind everything ---- */
+#scene { position: fixed; inset: 0; }
+#scene canvas { display: block; }
+
+/* ---- Top bar ---- */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--topbar-height);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px;
+  background: linear-gradient(to bottom, rgba(4, 6, 15, 0.9), rgba(4, 6, 15, 0));
+  z-index: 10;
+}
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-title { font-weight: 700; font-size: 17px; letter-spacing: 0.3px; }
+.brand-sub {
+  font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 3px;
+}
+.topbar-actions { display: flex; gap: 10px; }
+select {
+  background: rgba(12, 18, 38, 0.9);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  max-width: 260px;
+}
+
+/* ---- Glass panels (chat, HUD, legend, info card) ---- */
+#chat, #hud, #legend, #info-card, #step-panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  z-index: 5;
+}
+
+/* ---- Chat panel ---- */
+#chat {
+  position: fixed;
+  top: calc(var(--topbar-height) + 4px); left: 16px; bottom: 16px;
+  width: var(--chat-width);
+  display: flex; flex-direction: column;
+  padding: 12px;
+}
+#messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+
+.bubble { padding: 10px 12px; border-radius: 12px; line-height: 1.45; font-size: 14px; overflow-wrap: anywhere; }
+.bubble p { margin: 0 0 6px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble ul, .bubble ol { margin: 4px 0; padding-left: 20px; }
+.bubble a { color: var(--course); }
+.bubble.student { align-self: flex-end; max-width: 85%; background: rgba(124, 156, 255, 0.25); white-space: pre-wrap; }
+.bubble.advisor { align-self: flex-start; max-width: 95%; background: rgba(255, 255, 255, 0.06); }
+.bubble.system {
+  align-self: center; width: 100%;
+  font-size: 12.5px; color: var(--muted);
+  background: rgba(124, 156, 255, 0.07); border: 1px dashed var(--panel-border);
+}
+.bubble.error { color: #ffd6da; background: rgba(255, 77, 94, 0.18); border: 1px solid var(--error); }
+.bubble .role { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 4px; }
+
+.answer-tools { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.answer-tools button { padding: 2px 10px; font-size: 12px; }
+details.trace { margin-top: 6px; font-size: 12px; }
+details.trace summary { cursor: pointer; color: var(--muted); }
+details.trace ol { font-family: var(--font-mono); font-size: 11px; margin: 4px 0 0; padding-left: 18px; color: #b9c4ea; }
+.trace .error-text { color: var(--error); }
+
+.thinking-dots::after { content: "…"; animation: blink 1s steps(3) infinite; }
+@keyframes blink { 50% { opacity: 0.3; } }
+
+#examples { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+#examples button { text-align: left; font-size: 13px; border-radius: 10px; }
+
+#chat-form { display: flex; gap: 8px; margin-top: 8px; }
+#chat-input {
+  flex: 1; resize: none;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--panel-border); border-radius: 10px;
+  padding: 8px 10px; font-size: 14px;
+}
+#chat-input:focus { outline: 1px solid var(--accent); }
+#send { background: var(--accent); color: #0a1030; font-weight: 700; border: none; }
+
+/* ---- HUD: iteration tracker + status line ---- */
+#hud {
+  position: fixed;
+  top: calc(var(--topbar-height) + 4px);
+  left: calc(var(--chat-width) + 32px); right: 16px;
+  padding: 10px 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+}
+#tracker { display: flex; align-items: center; gap: 10px; }
+.hud-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+#slots { display: flex; gap: 6px; }
+.slot {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 12px;
+  border: 1px solid var(--panel-border); color: var(--muted);
+  transition: all 0.3s;
+}
+.slot.done { background: rgba(124, 156, 255, 0.25); color: var(--text); }
+.slot.active { background: var(--accent); color: #0a1030; box-shadow: 0 0 14px var(--accent); }
+#limit-badge {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--tool-ml); border: 1px solid var(--tool-ml); border-radius: 6px; padding: 2px 8px;
+}
+#status { font-family: var(--font-mono); font-size: 12.5px; color: #c9d4ff; flex: 1; min-width: 240px; }
+#status.error { color: var(--error); }
+#speed-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+#speed-label select { margin-left: 6px; padding: 2px 6px; font-size: 12px; text-transform: none; }
+
+/* ---- Step card / Results summary: HTML, so the 3D camera can never hide it ---- */
+#step-panel {
+  position: fixed;
+  top: calc(var(--topbar-height) + 64px);
+  left: calc(var(--chat-width) + 32px);
+  width: 380px; max-height: 55vh; overflow-y: auto;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.step-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.step-iteration { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: 700; }
+.step-count { font-size: 11px; color: var(--muted); }
+.step-tool { font-family: var(--font-mono); font-size: 16px; font-weight: 600; }
+.step-tool small { margin-left: 8px; font-size: 11px; color: var(--muted); font-weight: 400; }
+.tool-predict_performance { color: var(--tool-ml); }
+.tool-search_study_resources { color: var(--tool-vector); }
+.tool-query_learning_graph { color: var(--tool-graph); }
+.step-input { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin: 4px 0 8px; overflow-wrap: anywhere; }
+.step-score { font-family: var(--font-mono); font-size: 32px; font-weight: 600; color: var(--tool-ml); }
+.step-results { margin: 0; padding-left: 18px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.step-error { color: var(--error); font-family: var(--font-mono); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.summary-list { margin: 0; padding-left: 18px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.summary-iteration { color: var(--muted); }
+.summary-list .error-text { color: var(--error); }
+
+/* ---- Legend ---- */
+#legend { position: fixed; right: 16px; bottom: 16px; padding: 10px 14px; font-size: 12px; line-height: 1.7; }
+.legend-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-top: 4px; }
+#legend em { color: var(--muted); font-style: normal; margin-left: 4px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; box-shadow: 0 0 8px currentColor; }
+.dot.subject { background: var(--subject); color: var(--subject); }
+.dot.course { background: var(--course); color: var(--course); }
+.dot.topic { background: var(--topic); color: var(--topic); }
+.dot.resource { background: var(--resource); color: var(--resource); }
+.dot.core { background: var(--accent); color: var(--accent); }
+.dot.tool-ml { background: var(--tool-ml); color: var(--tool-ml); border-radius: 2px; }
+.dot.tool-vector { background: var(--tool-vector); color: var(--tool-vector); border-radius: 2px; }
+.dot.tool-graph { background: var(--tool-graph); color: var(--tool-graph); border-radius: 2px; }
+
+/* ---- Info card (click on a node) ---- */
+#info-card { position: fixed; right: 16px; top: 140px; width: 280px; padding: 14px; font-size: 13px; }
+#info-card h3 { margin: 4px 0 8px; font-size: 16px; }
+#info-card .type { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; }
+#info-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0 0 10px; }
+#info-card dt { color: var(--muted); }
+#info-card dd { margin: 0; overflow-wrap: anywhere; }
+#info-card a { color: var(--course); }
+#info-card .card-buttons { display: flex; gap: 8px; }
+
+/* ---- 3D labels (CSS2D) ---- */
+.node-label {
+  font-size: 11px; color: var(--text); white-space: nowrap;
+  padding: 1px 6px; border-radius: 4px;
+  background: rgba(4, 6, 15, 0.55);
+  pointer-events: none;
+}
+.node-label.subject { font-size: 13px; font-weight: 700; color: var(--subject); }
+.node-label.course { color: var(--course); }
+.node-label.topic { color: var(--topic); }
+.node-label.resource { color: var(--resource); }
+.tool-label {
+  font-family: var(--font-mono); font-size: 10px; text-align: center; pointer-events: none; line-height: 1.25;
+  padding: 2px 6px; border-radius: 6px; background: rgba(4, 6, 15, 0.6);
+  transition: font-size 0.3s, background 0.3s;
+}
+.tool-label b { display: block; font-size: 12px; }
+.tool-label small { color: var(--muted); display: none; }  /* full tool name only while active */
+.tool-label.active { font-size: 12px; background: rgba(4, 6, 15, 0.85); box-shadow: 0 0 12px currentColor; }
+.tool-label.active small { display: block; }
+.tool-label.active b { font-size: 16px; }
+
+/* Cards / score that the replay shows next to a tool satellite */
+.search-cards { display: flex; flex-direction: column; gap: 6px; transition: opacity 0.8s; }
+.search-card {
+  font-family: var(--font-mono); font-size: 14px; white-space: nowrap;
+  padding: 6px 12px; border-radius: 8px; box-shadow: 0 0 14px rgba(255, 224, 102, 0.35);
+  color: var(--tool-vector); background: rgba(20, 18, 4, 0.75); border: 1px solid var(--tool-vector);
+  pointer-events: none; transition: opacity 0.8s;
+}
+.score-gauge { position: relative; pointer-events: none; font-family: var(--font-mono); color: var(--tool-ml); transition: opacity 0.8s; }
+.score-gauge svg { display: block; filter: drop-shadow(0 0 6px var(--tool-ml)); }
+/* The number sits in the middle of the ring */
+.score-gauge .number { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-gauge .value { font-size: 36px; font-weight: 600; line-height: 1; }
+.score-gauge small { font-size: 13px; opacity: 0.8; }
+.fading { opacity: 0; }
+
+/* ---- Fallback: no WebGL -> chat only ---- */
+#no-webgl-note { position: fixed; right: 16px; top: 80px; max-width: 320px; color: var(--muted); font-size: 13px; }
+body.no-webgl #hud, body.no-webgl #legend { display: none; }
+
+/* ---- Narrow screens: the scene on top, the chat below it ---- */
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  #scene { position: relative; height: 55vh; margin-top: var(--topbar-height); }
+  #chat { position: relative; top: 0; left: 0; bottom: auto; width: auto; height: 70vh; margin: 12px; }
+  #hud { left: 12px; right: 12px; top: calc(var(--topbar-height) + 4px); }
+  #legend { display: none; }
+  #info-card { top: auto; bottom: 16px; right: 12px; left: 12px; width: auto; }
+  #step-panel { left: 12px; right: 12px; width: auto; top: calc(var(--topbar-height) + 96px); max-height: 30vh; }
+  .brand-title { font-size: 14px; }
+  select { max-width: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01s !important; animation: none !important; }
+}
