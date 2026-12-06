@@ -1,0 +1,26 @@
+# ---- Agent (Members 4 & 5) ----
+langgraph==1.2.25
+langchain-core==1.8.5
+langchain-google-genai==4.4.3
+langchain-ollama==1.1.0
+python-dotenv==1.2.4
+
+# ---- ML tool (Member 1) ----
+# scikit-learn is pinned: model.joblib only loads with the same version that created it.
+pandas==2.2.3
+numpy
+scikit-learn==1.6.1
+joblib
+matplotlib
+
+# ---- Vector tool (Member 2) ----
+# chromadb is pinned: the saved index only opens with this version.
+chromadb==1.5.9
+sentence-transformers==5.7.0
+pypdf==7.2.0
+
+# ---- Graph tool (Member 3) ----
+neo4j>=5.20
+
+# ---- Testing ----
+pytest==8.4.2
