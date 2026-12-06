@@ -57,7 +57,7 @@ Check the installation:
 pytest
 ```
 
-Expected: all tests pass (118 passed, 1 skipped on our machines). The vector
+Expected: all tests pass (135 passed, 1 skipped on our machines). The vector
 tests download the embedding model the first time, so they need internet.
 
 ## How to run

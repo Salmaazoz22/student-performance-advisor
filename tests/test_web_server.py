@@ -2,6 +2,10 @@
 
 run_agent is replaced by a fake, so these tests need no API key, no internet and no Neo4j.
 """
+import json
+import re
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -140,3 +144,57 @@ def test_index_returns_html(client):
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "Agent Mind" in response.text
+
+
+# ---- offline: the import map points to local vendored files ----
+STATIC_DIR = Path(server.__file__).resolve().parent / "static"
+
+
+def read_import_map():
+    """Returns the "imports" dict of the import map in index.html."""
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'<script type="importmap">(.*?)</script>', html, re.S)
+    assert match, "index.html has no import map"
+    return json.loads(match.group(1))["imports"]
+
+
+def imported_urls():
+    """Every URL the browser asks for through the import map: the plain entries, plus each
+    "three/addons/..." file that our own JS files import (a prefix entry is not a file)."""
+    imports = read_import_map()
+    urls = [target for name, target in imports.items() if not name.endswith("/")]
+    for js_file in STATIC_DIR.glob("*.js"):
+        for spec in re.findall(r"""from\s+['"]([^'"]+)['"]""", js_file.read_text(encoding="utf-8")):
+            for prefix, target in imports.items():
+                if prefix.endswith("/") and spec.startswith(prefix):
+                    urls.append(target + spec[len(prefix):])
+    return sorted(set(urls))
+
+
+def test_import_map_has_no_internet_urls():
+    imports = read_import_map()
+    assert imports  # not empty
+    for target in imports.values():
+        assert not re.match(r"(?i)https?:", target), target
+        assert target.startswith("/static/vendor/"), target
+
+
+def test_every_import_map_path_is_served(client):
+    urls = imported_urls()
+    assert any("three/addons" not in u and "three.module.js" in u for u in urls)
+    assert any(u.endswith("UnrealBloomPass.js") for u in urls)  # an addon file is checked too
+    for url in urls:
+        assert client.get(url).status_code == 200, url
+
+
+def test_vendored_relative_imports_are_served(client):
+    """Files the vendored libraries import themselves (three.core.js, Pass.js, shaders...)."""
+    vendor = STATIC_DIR / "vendor"
+    checked = 0
+    for js_file in list(vendor.rglob("*.js")) + list(vendor.rglob("*.mjs")):
+        code = js_file.read_text(encoding="utf-8")
+        for spec in re.findall(r"""(?:from|import)\s*['"](\.{1,2}/[^'"]+)['"]""", code):
+            target = (js_file.parent / spec).resolve().relative_to(STATIC_DIR).as_posix()
+            assert client.get(f"/static/{target}").status_code == 200, f"{js_file.name} -> {spec}"
+            checked += 1
+    assert checked > 0

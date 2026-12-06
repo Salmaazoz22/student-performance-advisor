@@ -39,8 +39,10 @@ Then open **http://127.0.0.1:8000** in your browser. Stop the server with `Ctrl+
 
 - Chatting with the agent needs the same `.env` as the CLI (API key, Neo4j settings) and internet.
 - **"Replay saved run"** (top bar) needs **no API key and no database**: it replays the 8 saved
-  scenarios from `logs/test_runs/`. Use it as a backup during the presentation. (The page
-  still downloads Three.js and the fonts from the internet the first time.)
+  scenarios from `logs/test_runs/`. Use it as a backup during the presentation.
+- **The page works fully offline**: Three.js, marked and DOMPurify are served from
+  `app/web/static/vendor/`, and the fonts fall back to system fonts. Only the live chat needs
+  internet (Gemini and AuraDB).
 - Tests: `python -m pytest -q` (the web tests are in `tests/test_web_server.py`; they replace
   `run_agent` with a fake, so they need no key either).
 
@@ -66,8 +68,8 @@ like the CLI.
 The page layout: top bar, chat panel, the `#scene` div where the 3D canvas goes, the HUD
 (iteration tracker, status line, speed selector), the step panel (`#step-panel`: the current
 step during a replay, then the "Results" summary), the legend and the info card. The **import map** tells the
-browser that `import ... from 'three'` means a pinned file on jsDelivr (Three.js 0.187.0,
-marked 18.4.0, DOMPurify 3.5.1), so there is no npm and no build step.
+browser that `import ... from 'three'` means a pinned local file in `static/vendor/`
+(Three.js 0.187.0, marked 18.4.0, DOMPurify 3.5.1), so there is no npm, no build step and no CDN.
 
 ### `app/web/static/style.css`
 The dark "observatory" theme. Colours are CSS variables (one per node type, one per tool),
