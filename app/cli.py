@@ -29,7 +29,11 @@ def main() -> None:
     history = None  # empty at first, then updated after every answer
     try:
         while True:
-            question = input("You: ").strip()
+            try:
+                question = input("You: ").strip()
+            except (EOFError, KeyboardInterrupt):  # Ctrl+D / Ctrl+C: quit quietly
+                print()
+                break
             if not question:
                 continue
             if question.lower() == "exit":
